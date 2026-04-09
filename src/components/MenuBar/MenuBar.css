@@ -123,6 +123,12 @@
   background: #2a2a4a !important;
 }
 
+.btn-copied {
+  background: #1a3a1a !important;
+  border-color: #226622 !important;
+  color: #66ff66 !important;
+}
+
 .dropdown-delete {
   background: transparent !important;
   border: none !important;

@@ -22,3 +22,11 @@
   overflow: auto;
   background: #16162a;
 }
+
+.right-panels {
+  display: flex;
+  flex-direction: column;
+  width: 200px;
+  flex-shrink: 0;
+  overflow: hidden;
+}

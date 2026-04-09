@@ -1,6 +1,7 @@
 import { useRef, useEffect, useState } from 'react';
 import Konva from 'konva';
 import { useBoardStore } from '../../store/boardStore';
+import { buildShareUrl } from '../../utils/shareCode';
 import './MenuBar.css';
 
 interface Props {
@@ -18,6 +19,7 @@ export function MenuBar({ stageRef }: Props) {
   const [showBoards, setShowBoards] = useState(false);
   const [isRenaming, setIsRenaming] = useState(false);
   const [renameValue, setRenameValue] = useState('');
+  const [shareCopied, setShareCopied] = useState(false);
   const renameRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -54,6 +56,13 @@ export function MenuBar({ stageRef }: Props) {
     a.download = `${board.name}.json`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handleShareUrl = async () => {
+    const url = buildShareUrl(board);
+    await navigator.clipboard.writeText(url);
+    setShareCopied(true);
+    setTimeout(() => setShareCopied(false), 2000);
   };
 
   const handleImportJson = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -132,6 +141,9 @@ export function MenuBar({ stageRef }: Props) {
           )}
         </div>
 
+        <button onClick={handleShareUrl} className={shareCopied ? 'btn-copied' : ''}>
+          {shareCopied ? '✓ コピー済み' : '🔗 URL共有'}
+        </button>
         <button onClick={handleExportPng}>PNG保存</button>
         <button onClick={handleExportJson}>JSON出力</button>
         <label className="btn-file">
