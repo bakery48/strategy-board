@@ -1,73 +1,117 @@
-# React + TypeScript + Vite
+# FF14 StratBoard
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+ファイナルファンタジーXIVのゲーム内ストラテジーボードの制限を解消した、Webベースの外部レイドプランニングツールです。
 
-Currently, two official plugins are available:
+## ゲーム内との違い
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| 項目 | ゲーム内 | このツール |
+|------|----------|------------|
+| オブジェクト数 | 50個まで | **無制限** |
+| テキスト | 1行・30文字・8個まで | **複数行・文字数無制限・個数無制限** |
+| 保存数 | 50枚 | **無制限** |
+| 共同編集 | 編集者1人のみ | **全員同時編集可** |
+| フェーズ機能 | なし | **複数フェーズ対応** |
 
-## React Compiler
+## 機能
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### オブジェクト
+- **ジョブアイコン** — 全42種（タンク・ヒーラー・DPS）
+- **ウェイマーク** — A / B / C / D / 1 / 2 / 3 / 4
+- **AoE** — 円形・扇形・矩形・ドーナツ
+- **マーカー** — 頭割り・散開・対象・無視
+- **矢印** — 移動経路
+- **テキスト** — 複数行・フォントサイズ・色・太字
 
-## Expanding the ESLint configuration
+### 編集
+- ドラッグで移動・リサイズ・回転
+- 不透明度・色変更・レイヤー順序変更
+- Undo / Redo（Ctrl+Z / Ctrl+Y）
+- Deleteキーで選択オブジェクト削除
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### フェーズ（コマ送り）
+- ボードを複数フェーズに分けてギミックをコマ送りで説明
+- フェーズ追加・削除・複製・並び替え
+- ← → キーまたはボタンでフェーズ切替
+- 右クリックメニューで各種操作
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+### 保存・共有
+- ローカル保存（ブラウザ内）
+- PNG エクスポート（高解像度2x）
+- JSON 出力・読込
+- **URLシェアコード** — ボード全体をURLに埋め込んでワンクリック共有
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+### リアルタイム共同編集
+- ルームIDで複数人が同じボードを同時編集
+- 他ユーザーのカーソルをリアルタイム表示
+- URLで招待（`?room=XXXXXX`）
+- 参加者をカラーバッジで表示
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## セットアップ
+
+```bash
+# 依存パッケージインストール
+npm install
+
+# 開発サーバー起動（Vite + Socket.io サーバーを同時起動）
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+ブラウザで `http://localhost:5173` にアクセスしてください。  
+Socket.io サーバーは `http://localhost:3001` で起動します。
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## キーボードショートカット
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| キー | 動作 |
+|------|------|
+| `Ctrl+Z` | 元に戻す |
+| `Ctrl+Y` | やり直し |
+| `Ctrl+S` | 保存 |
+| `Delete` / `Backspace` | 選択オブジェクト削除 |
+| `←` | 前のフェーズへ |
+| `→` | 次のフェーズへ |
+
+## 技術スタック
+
+| 用途 | ライブラリ |
+|------|-----------|
+| フレームワーク | React 19 + TypeScript |
+| ビルド | Vite |
+| キャンバス | Konva.js / react-konva |
+| 状態管理 | Zustand |
+| リアルタイム通信 | Socket.io |
+| サーバー | Express |
+
+## ディレクトリ構成
+
 ```
+strategy-board/
+├── server/
+│   └── index.ts          # Socket.io サーバー
+├── public/
+│   └── icons/jobs/       # ジョブアイコン (42種)
+└── src/
+    ├── components/
+    │   ├── Canvas/        # Konva キャンバス・各オブジェクト
+    │   ├── Toolbar/       # オブジェクト追加パネル
+    │   ├── PropertiesPanel/  # 属性編集パネル
+    │   ├── LayersPanel/   # オブジェクト一覧
+    │   ├── PhaseBar/      # フェーズ切替バー
+    │   ├── MenuBar/       # メニューバー
+    │   └── CollabBar/     # コラボ（リアルタイム共同編集）
+    ├── store/
+    │   ├── boardStore.ts  # ボード状態管理
+    │   └── realtimeStore.ts  # リアルタイム接続管理
+    ├── types/             # 型定義
+    └── utils/
+        └── shareCode.ts   # URLシェアコード生成・解析
+```
+
+## アイコン素材
+
+ジョブアイコンは [xivapi/classjob-icons](https://github.com/xivapi/classjob-icons)（MITライセンス）を使用しています。  
+© SQUARE ENIX CO., LTD. All Rights Reserved.
+
+## 注意事項
+
+- 非商用のファンツールです
+- ゲームアセットの使用はスクウェア・エニックスの[マテリアル利用規約](https://support.na.square-enix.com/rule.php?id=5382&tag=authc)に基づきます
