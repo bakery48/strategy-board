@@ -1,7 +1,8 @@
 import { useCallback } from 'react';
-import { Stage, Layer, Circle, Line } from 'react-konva';
+import { Stage, Layer, Circle, Line, Group, Text } from 'react-konva';
 import Konva from 'konva';
 import { useBoardStore } from '../../store/boardStore';
+import { useRealtimeStore } from '../../store/realtimeStore';
 import type { BoardObject } from '../../types';
 import { JobIconShape } from './objects/JobIcon';
 import { WaymarkShape } from './objects/Waymark';
@@ -19,36 +20,33 @@ interface Props {
 
 export function BoardCanvas({ stageRef }: Props) {
   const { board, selectedIds, setSelectedIds, updateObject } = useBoardStore();
+  const { peers, connected, sendCursor } = useRealtimeStore();
 
   const handleStageClick = useCallback((e: Konva.KonvaEventObject<MouseEvent>) => {
-    if (e.target === e.target.getStage()) {
-      setSelectedIds([]);
-    }
+    if (e.target === e.target.getStage()) setSelectedIds([]);
   }, [setSelectedIds]);
+
+  const handleMouseMove = useCallback((e: Konva.KonvaEventObject<MouseEvent>) => {
+    if (!connected) return;
+    const stage = e.target.getStage();
+    const pos = stage?.getPointerPosition();
+    if (pos) sendCursor(pos.x, pos.y);
+  }, [connected, sendCursor]);
 
   function renderObject(obj: BoardObject) {
     const isSelected = selectedIds.includes(obj.id);
     const onSelect = () => setSelectedIds([obj.id]);
 
     switch (obj.type) {
-      case 'job':
-        return <JobIconShape key={obj.id} obj={obj} isSelected={isSelected} onSelect={onSelect} onChange={(p) => updateObject(obj.id, p)} />;
-      case 'waymark':
-        return <WaymarkShape key={obj.id} obj={obj} isSelected={isSelected} onSelect={onSelect} onChange={(p) => updateObject(obj.id, p)} />;
-      case 'aoe_circle':
-        return <AoeCircleShape key={obj.id} obj={obj} isSelected={isSelected} onSelect={onSelect} onChange={(p) => updateObject(obj.id, p)} />;
-      case 'aoe_cone':
-        return <AoeConeShape key={obj.id} obj={obj} isSelected={isSelected} onSelect={onSelect} onChange={(p) => updateObject(obj.id, p)} />;
-      case 'aoe_rect':
-        return <AoeRectShape key={obj.id} obj={obj} isSelected={isSelected} onSelect={onSelect} onChange={(p) => updateObject(obj.id, p)} />;
-      case 'aoe_donut':
-        return <AoeDonutShape key={obj.id} obj={obj} isSelected={isSelected} onSelect={onSelect} onChange={(p) => updateObject(obj.id, p)} />;
-      case 'marker':
-        return <MarkerShape key={obj.id} obj={obj} isSelected={isSelected} onSelect={onSelect} onChange={(p) => updateObject(obj.id, p)} />;
-      case 'arrow':
-        return <ArrowShape key={obj.id} obj={obj} isSelected={isSelected} onSelect={onSelect} onChange={(p) => updateObject(obj.id, p)} />;
-      case 'text':
-        return <TextShape key={obj.id} obj={obj} isSelected={isSelected} onSelect={onSelect} onChange={(p) => updateObject(obj.id, p)} />;
+      case 'job':      return <JobIconShape key={obj.id} obj={obj} isSelected={isSelected} onSelect={onSelect} onChange={(p) => updateObject(obj.id, p)} />;
+      case 'waymark':  return <WaymarkShape key={obj.id} obj={obj} isSelected={isSelected} onSelect={onSelect} onChange={(p) => updateObject(obj.id, p)} />;
+      case 'aoe_circle': return <AoeCircleShape key={obj.id} obj={obj} isSelected={isSelected} onSelect={onSelect} onChange={(p) => updateObject(obj.id, p)} />;
+      case 'aoe_cone': return <AoeConeShape key={obj.id} obj={obj} isSelected={isSelected} onSelect={onSelect} onChange={(p) => updateObject(obj.id, p)} />;
+      case 'aoe_rect': return <AoeRectShape key={obj.id} obj={obj} isSelected={isSelected} onSelect={onSelect} onChange={(p) => updateObject(obj.id, p)} />;
+      case 'aoe_donut': return <AoeDonutShape key={obj.id} obj={obj} isSelected={isSelected} onSelect={onSelect} onChange={(p) => updateObject(obj.id, p)} />;
+      case 'marker':   return <MarkerShape key={obj.id} obj={obj} isSelected={isSelected} onSelect={onSelect} onChange={(p) => updateObject(obj.id, p)} />;
+      case 'arrow':    return <ArrowShape key={obj.id} obj={obj} isSelected={isSelected} onSelect={onSelect} onChange={(p) => updateObject(obj.id, p)} />;
+      case 'text':     return <TextShape key={obj.id} obj={obj} isSelected={isSelected} onSelect={onSelect} onChange={(p) => updateObject(obj.id, p)} />;
     }
   }
 
@@ -61,38 +59,48 @@ export function BoardCanvas({ stageRef }: Props) {
       height={CANVAS_SIZE}
       style={{ background: '#1a1a2e', cursor: 'default' }}
       onClick={handleStageClick}
+      onMouseMove={handleMouseMove}
     >
-      {/* アリーナ背景レイヤー */}
+      {/* アリーナ背景 */}
       <Layer>
-        {/* 外周 */}
         <Circle x={center} y={center} radius={ARENA_RADIUS} fill="#2a2a3e" stroke="#555577" strokeWidth={3} />
-        {/* グリッド線 (十字) */}
         <Line points={[center, center - ARENA_RADIUS, center, center + ARENA_RADIUS]} stroke="#44446655" strokeWidth={1} />
         <Line points={[center - ARENA_RADIUS, center, center + ARENA_RADIUS, center]} stroke="#44446655" strokeWidth={1} />
-        {/* 対角線 */}
-        <Line
-          points={[
-            center - ARENA_RADIUS * 0.707, center - ARENA_RADIUS * 0.707,
-            center + ARENA_RADIUS * 0.707, center + ARENA_RADIUS * 0.707,
-          ]}
-          stroke="#44446633"
-          strokeWidth={1}
-        />
-        <Line
-          points={[
-            center + ARENA_RADIUS * 0.707, center - ARENA_RADIUS * 0.707,
-            center - ARENA_RADIUS * 0.707, center + ARENA_RADIUS * 0.707,
-          ]}
-          stroke="#44446633"
-          strokeWidth={1}
-        />
-        {/* 中心点 */}
+        <Line points={[center - ARENA_RADIUS * 0.707, center - ARENA_RADIUS * 0.707, center + ARENA_RADIUS * 0.707, center + ARENA_RADIUS * 0.707]} stroke="#44446633" strokeWidth={1} />
+        <Line points={[center + ARENA_RADIUS * 0.707, center - ARENA_RADIUS * 0.707, center - ARENA_RADIUS * 0.707, center + ARENA_RADIUS * 0.707]} stroke="#44446633" strokeWidth={1} />
         <Circle x={center} y={center} radius={4} fill="#666688" />
       </Layer>
 
-      {/* オブジェクトレイヤー (現在のフェーズ) */}
+      {/* オブジェクトレイヤー */}
       <Layer>
         {board.phases[board.activePhaseIndex]?.objects.map(renderObject)}
+      </Layer>
+
+      {/* ピアカーソルレイヤー */}
+      <Layer listening={false}>
+        {peers.filter((p) => p.cursor).map((peer) => (
+          <Group key={peer.id} x={peer.cursor!.x} y={peer.cursor!.y}>
+            {/* カーソル三角 */}
+            <Line
+              points={[0, 0, 0, 14, 10, 10]}
+              closed
+              fill={peer.color}
+              stroke="#fff"
+              strokeWidth={1}
+            />
+            {/* 名前ラベル */}
+            <Text
+              text={peer.name}
+              x={12}
+              y={2}
+              fontSize={11}
+              fill="#fff"
+              shadowColor={peer.color}
+              shadowBlur={4}
+              shadowOpacity={0.8}
+            />
+          </Group>
+        ))}
       </Layer>
     </Stage>
   );

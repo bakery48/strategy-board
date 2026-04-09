@@ -2,6 +2,7 @@ import { useRef, useEffect, useState } from 'react';
 import Konva from 'konva';
 import { useBoardStore } from '../../store/boardStore';
 import { buildShareUrl } from '../../utils/shareCode';
+import { CollabBar } from '../CollabBar/CollabBar';
 import './MenuBar.css';
 
 interface Props {
@@ -151,6 +152,8 @@ export function MenuBar({ stageRef }: Props) {
           <input type="file" accept=".json" onChange={handleImportJson} hidden />
         </label>
       </div>
+
+      <CollabBar />
     </div>
   );
 }

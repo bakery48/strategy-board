@@ -3,6 +3,17 @@ import type { BoardObject, Board, Phase } from '../types';
 
 const STORAGE_KEY = 'ff14-strategy-boards';
 
+// リアルタイム同期コールバック（循環importを避けるため遅延注入）
+let onBoardChange: ((board: Board) => void) | null = null;
+let onPhaseChange: ((index: number) => void) | null = null;
+export function setRealtimeCallbacks(
+  boardCb: (board: Board) => void,
+  phaseCb: (index: number) => void
+) {
+  onBoardChange = boardCb;
+  onPhaseChange = phaseCb;
+}
+
 interface HistoryEntry {
   phases: Phase[];
   activePhaseIndex: number;
@@ -182,6 +193,7 @@ export const useBoardStore = create<BoardStore>((set, get) => ({
   setActivePhase: (index) => {
     const { board } = get();
     set({ board: { ...board, activePhaseIndex: index }, selectedIds: [] });
+    onPhaseChange?.(index);
   },
 
   renamePhase: (index, name) => {
@@ -255,3 +267,12 @@ export const useBoardStore = create<BoardStore>((set, get) => ({
     } catch { /* ignore */ }
   },
 }));
+
+// board変更をsubscribeして onBoardChange を呼ぶ
+let prevBoard = useBoardStore.getState().board;
+useBoardStore.subscribe((state) => {
+  if (state.board !== prevBoard) {
+    prevBoard = state.board;
+    onBoardChange?.(state.board);
+  }
+});
