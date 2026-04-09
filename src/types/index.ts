@@ -100,10 +100,18 @@ export type BoardObject =
   | ArrowObject
   | TextObject;
 
-export interface Board {
+export interface Phase {
   id: string;
   name: string;
   objects: BoardObject[];
+}
+
+export interface Board {
+  id: string;
+  name: string;
+  /** Phase 2以降: フェーズ配列 */
+  phases: Phase[];
+  activePhaseIndex: number;
   createdAt: number;
   updatedAt: number;
 }

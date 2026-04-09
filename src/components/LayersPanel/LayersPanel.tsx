@@ -24,14 +24,15 @@ function objectLabel(obj: BoardObject): string {
 export function LayersPanel() {
   const { board, selectedIds, setSelectedIds, deleteObjects, moveObjectLayer } = useBoardStore();
 
+  const currentPhase = board.phases[board.activePhaseIndex];
   // 上が前面になるよう逆順表示
-  const reversed = [...board.objects].reverse();
+  const reversed = currentPhase ? [...currentPhase.objects].reverse() : [];
 
   return (
     <div className="layers-panel">
       <div className="layers-header">
         <span>オブジェクト一覧</span>
-        <span className="layers-count">{board.objects.length}</span>
+        <span className="layers-count">{currentPhase?.objects.length ?? 0}</span>
       </div>
       <div className="layers-list">
         {reversed.length === 0 && (

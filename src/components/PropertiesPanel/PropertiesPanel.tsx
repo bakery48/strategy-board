@@ -22,7 +22,8 @@ export function PropertiesPanel() {
     );
   }
 
-  const obj = board.objects.find((o) => o.id === selectedIds[0]);
+  const currentObjects = board.phases[board.activePhaseIndex]?.objects ?? [];
+  const obj = currentObjects.find((o: BoardObject) => o.id === selectedIds[0]);
   if (!obj) return null;
 
   const update = (patch: Partial<BoardObject>) => updateObject(obj.id, patch);

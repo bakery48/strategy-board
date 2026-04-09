@@ -90,9 +90,9 @@ export function BoardCanvas({ stageRef }: Props) {
         <Circle x={center} y={center} radius={4} fill="#666688" />
       </Layer>
 
-      {/* オブジェクトレイヤー */}
+      {/* オブジェクトレイヤー (現在のフェーズ) */}
       <Layer>
-        {board.objects.map(renderObject)}
+        {board.phases[board.activePhaseIndex]?.objects.map(renderObject)}
       </Layer>
     </Stage>
   );
