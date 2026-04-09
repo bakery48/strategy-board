@@ -1,0 +1,133 @@
+.menubar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #0d0d1f;
+  border-bottom: 1px solid #333355;
+  padding: 0 12px;
+  height: 44px;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.menubar-logo {
+  font-size: 14px;
+  font-weight: bold;
+  color: #aaaaff;
+  white-space: nowrap;
+  margin-right: 12px;
+}
+
+.menubar-left,
+.menubar-center,
+.menubar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.menubar button,
+.btn-file {
+  background: #1e1e3a;
+  border: 1px solid #333355;
+  border-radius: 4px;
+  color: #ccccee;
+  font-size: 12px;
+  padding: 4px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+
+.menubar button:hover:not(:disabled),
+.btn-file:hover {
+  background: #2a2a4a;
+  border-color: #6666aa;
+}
+
+.menubar button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.board-name-btn {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: #eeeeff !important;
+  font-size: 14px !important;
+  font-weight: bold;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.board-name-btn:hover {
+  border-color: #555577 !important;
+  background: #1e1e3a !important;
+}
+
+.board-name-input {
+  background: #1e1e3a;
+  border: 1px solid #6666aa;
+  border-radius: 4px;
+  color: #eeeeff;
+  font-size: 14px;
+  font-weight: bold;
+  padding: 3px 8px;
+  outline: none;
+  max-width: 200px;
+}
+
+.dropdown-wrapper {
+  position: relative;
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  background: #1a1a30;
+  border: 1px solid #333355;
+  border-radius: 6px;
+  min-width: 200px;
+  max-height: 300px;
+  overflow-y: auto;
+  z-index: 100;
+  padding: 4px;
+}
+
+.dropdown-empty {
+  font-size: 12px;
+  color: #666688;
+  text-align: center;
+  padding: 8px;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dropdown-load {
+  flex: 1;
+  text-align: left;
+  background: transparent !important;
+  border: none !important;
+  color: #ccccee !important;
+  padding: 6px 8px !important;
+  font-size: 12px !important;
+}
+
+.dropdown-load:hover {
+  background: #2a2a4a !important;
+}
+
+.dropdown-delete {
+  background: transparent !important;
+  border: none !important;
+  color: #ff6666 !important;
+  font-size: 12px !important;
+  padding: 4px !important;
+  width: 24px !important;
+}

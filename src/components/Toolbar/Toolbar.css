@@ -1,0 +1,89 @@
+.toolbar {
+  width: 220px;
+  background: #12122a;
+  border-right: 1px solid #333355;
+  padding: 8px;
+  overflow-y: auto;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.toolbar section {
+  margin-bottom: 12px;
+}
+
+.toolbar h3 {
+  font-size: 11px;
+  color: #8888aa;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0 6px 0;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #333355;
+}
+
+.toolbar-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+.toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.icon-btn {
+  background: #1e1e3a;
+  border: 1px solid #333355;
+  border-radius: 4px;
+  padding: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+
+.icon-btn:hover {
+  background: #2a2a4a;
+  border-color: #6666aa;
+}
+
+.icon-btn img {
+  display: block;
+}
+
+.waymark-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #333355;
+  border: 2px solid #6666aa;
+  color: #fff;
+  font-weight: bold;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.waymark-btn:hover {
+  background: #4444aa;
+}
+
+.toolbar button:not(.icon-btn):not(.waymark-btn) {
+  background: #1e1e3a;
+  border: 1px solid #333355;
+  border-radius: 4px;
+  color: #ccccee;
+  font-size: 12px;
+  padding: 4px 8px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.toolbar button:not(.icon-btn):not(.waymark-btn):hover {
+  background: #2a2a4a;
+  border-color: #6666aa;
+}

@@ -1,0 +1,99 @@
+import { useCallback } from 'react';
+import { Stage, Layer, Circle, Line } from 'react-konva';
+import Konva from 'konva';
+import { useBoardStore } from '../../store/boardStore';
+import type { BoardObject } from '../../types';
+import { JobIconShape } from './objects/JobIcon';
+import { WaymarkShape } from './objects/Waymark';
+import { AoeCircleShape, AoeConeShape, AoeRectShape, AoeDonutShape } from './objects/AoeShapes';
+import { MarkerShape } from './objects/MarkerShape';
+import { ArrowShape } from './objects/ArrowShape';
+import { TextShape } from './objects/TextShape';
+
+const CANVAS_SIZE = 600;
+const ARENA_RADIUS = 260;
+
+interface Props {
+  stageRef: React.RefObject<Konva.Stage | null>;
+}
+
+export function BoardCanvas({ stageRef }: Props) {
+  const { board, selectedIds, setSelectedIds, updateObject } = useBoardStore();
+
+  const handleStageClick = useCallback((e: Konva.KonvaEventObject<MouseEvent>) => {
+    if (e.target === e.target.getStage()) {
+      setSelectedIds([]);
+    }
+  }, [setSelectedIds]);
+
+  function renderObject(obj: BoardObject) {
+    const isSelected = selectedIds.includes(obj.id);
+    const onSelect = () => setSelectedIds([obj.id]);
+
+    switch (obj.type) {
+      case 'job':
+        return <JobIconShape key={obj.id} obj={obj} isSelected={isSelected} onSelect={onSelect} onChange={(p) => updateObject(obj.id, p)} />;
+      case 'waymark':
+        return <WaymarkShape key={obj.id} obj={obj} isSelected={isSelected} onSelect={onSelect} onChange={(p) => updateObject(obj.id, p)} />;
+      case 'aoe_circle':
+        return <AoeCircleShape key={obj.id} obj={obj} isSelected={isSelected} onSelect={onSelect} onChange={(p) => updateObject(obj.id, p)} />;
+      case 'aoe_cone':
+        return <AoeConeShape key={obj.id} obj={obj} isSelected={isSelected} onSelect={onSelect} onChange={(p) => updateObject(obj.id, p)} />;
+      case 'aoe_rect':
+        return <AoeRectShape key={obj.id} obj={obj} isSelected={isSelected} onSelect={onSelect} onChange={(p) => updateObject(obj.id, p)} />;
+      case 'aoe_donut':
+        return <AoeDonutShape key={obj.id} obj={obj} isSelected={isSelected} onSelect={onSelect} onChange={(p) => updateObject(obj.id, p)} />;
+      case 'marker':
+        return <MarkerShape key={obj.id} obj={obj} isSelected={isSelected} onSelect={onSelect} onChange={(p) => updateObject(obj.id, p)} />;
+      case 'arrow':
+        return <ArrowShape key={obj.id} obj={obj} isSelected={isSelected} onSelect={onSelect} onChange={(p) => updateObject(obj.id, p)} />;
+      case 'text':
+        return <TextShape key={obj.id} obj={obj} isSelected={isSelected} onSelect={onSelect} onChange={(p) => updateObject(obj.id, p)} />;
+    }
+  }
+
+  const center = CANVAS_SIZE / 2;
+
+  return (
+    <Stage
+      ref={stageRef}
+      width={CANVAS_SIZE}
+      height={CANVAS_SIZE}
+      style={{ background: '#1a1a2e', cursor: 'default' }}
+      onClick={handleStageClick}
+    >
+      {/* アリーナ背景レイヤー */}
+      <Layer>
+        {/* 外周 */}
+        <Circle x={center} y={center} radius={ARENA_RADIUS} fill="#2a2a3e" stroke="#555577" strokeWidth={3} />
+        {/* グリッド線 (十字) */}
+        <Line points={[center, center - ARENA_RADIUS, center, center + ARENA_RADIUS]} stroke="#44446655" strokeWidth={1} />
+        <Line points={[center - ARENA_RADIUS, center, center + ARENA_RADIUS, center]} stroke="#44446655" strokeWidth={1} />
+        {/* 対角線 */}
+        <Line
+          points={[
+            center - ARENA_RADIUS * 0.707, center - ARENA_RADIUS * 0.707,
+            center + ARENA_RADIUS * 0.707, center + ARENA_RADIUS * 0.707,
+          ]}
+          stroke="#44446633"
+          strokeWidth={1}
+        />
+        <Line
+          points={[
+            center + ARENA_RADIUS * 0.707, center - ARENA_RADIUS * 0.707,
+            center - ARENA_RADIUS * 0.707, center + ARENA_RADIUS * 0.707,
+          ]}
+          stroke="#44446633"
+          strokeWidth={1}
+        />
+        {/* 中心点 */}
+        <Circle x={center} y={center} radius={4} fill="#666688" />
+      </Layer>
+
+      {/* オブジェクトレイヤー */}
+      <Layer>
+        {board.objects.map(renderObject)}
+      </Layer>
+    </Stage>
+  );
+}
