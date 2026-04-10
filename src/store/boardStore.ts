@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { BoardObject, Board, Phase } from '../types';
+import type { BoardObject, Board, Phase, ArenaType } from '../types';
 
 const STORAGE_KEY = 'ff14-strategy-boards';
 
@@ -31,6 +31,8 @@ interface BoardStore {
   updateObject: (id: string, patch: Partial<BoardObject>) => void;
   deleteObjects: (ids: string[]) => void;
   moveObjectLayer: (id: string, direction: 'up' | 'down' | 'top' | 'bottom') => void;
+  reorderObjects: (fromIndex: number, toIndex: number) => void;
+  setArenaType: (type: ArenaType) => void;
 
   // 選択
   setSelectedIds: (ids: string[]) => void;
@@ -66,6 +68,7 @@ function createEmptyBoard(): Board {
     name: '新しいボード',
     phases: [makePhase('フェーズ 1')],
     activePhaseIndex: 0,
+    arenaType: 'circle',
     createdAt: Date.now(),
     updatedAt: Date.now(),
   };
@@ -81,11 +84,14 @@ function migrateBoard(raw: unknown): Board {
       name: b.name as string,
       phases: [{ id: crypto.randomUUID(), name: 'フェーズ 1', objects }],
       activePhaseIndex: 0,
+      arenaType: (b.arenaType as ArenaType) ?? 'circle',
       createdAt: b.createdAt as number,
       updatedAt: b.updatedAt as number,
     };
   }
-  return b as unknown as Board;
+  const board = b as unknown as Board;
+  if (!board.arenaType) board.arenaType = 'circle';
+  return board;
 }
 
 function snapshot(board: Board): HistoryEntry {
@@ -149,6 +155,22 @@ export const useBoardStore = create<BoardStore>((set, get) => ({
     objs.splice(newIdx, 0, item);
     const phases = board.phases.map((p, i) => i === board.activePhaseIndex ? { ...p, objects: objs } : p);
     set({ board: { ...board, phases, updatedAt: Date.now() }, past: [...past, snapshot(board)], future: [] });
+  },
+
+  reorderObjects: (fromIndex, toIndex) => {
+    const { board, past } = get();
+    const phase = board.phases[board.activePhaseIndex];
+    if (!phase) return;
+    const objs = [...phase.objects];
+    const [item] = objs.splice(fromIndex, 1);
+    objs.splice(toIndex, 0, item);
+    const phases = board.phases.map((p, i) => i === board.activePhaseIndex ? { ...p, objects: objs } : p);
+    set({ board: { ...board, phases, updatedAt: Date.now() }, past: [...past, snapshot(board)], future: [] });
+  },
+
+  setArenaType: (type) => {
+    const { board } = get();
+    set({ board: { ...board, arenaType: type, updatedAt: Date.now() } });
   },
 
   setSelectedIds: (ids) => set({ selectedIds: ids }),

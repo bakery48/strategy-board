@@ -1,5 +1,5 @@
 import { useBoardStore } from '../../store/boardStore';
-import type { BoardObject, JobObject, WaymarkObject, AoeCircleObject, AoeConeObject, AoeRectObject, AoeDonutObject, MarkerObject, ArrowObject, TextObject } from '../../types';
+import type { BoardObject, JobObject, WaymarkObject, AoeCircleObject, AoeConeObject, AoeRectObject, AoeDonutObject, MarkerObject, ArrowObject, TextObject, RoleMarkerObject, EnemyObject } from '../../types';
 import './PropertiesPanel.css';
 
 export function PropertiesPanel() {
@@ -60,6 +60,8 @@ export function PropertiesPanel() {
       {obj.type === 'marker' && <MarkerProps obj={obj} update={update} />}
       {obj.type === 'arrow' && <ArrowProps obj={obj} update={update} />}
       {obj.type === 'text' && <TextProps obj={obj} update={update} />}
+      {obj.type === 'role_marker' && <RoleMarkerProps obj={obj} update={update} />}
+      {obj.type === 'enemy' && <EnemyProps obj={obj} update={update} />}
 
       <div className="props-layer-btns">
         <span>レイヤー</span>
@@ -83,6 +85,13 @@ function JobProps({ obj, update }: { obj: JobObject; update: (p: Partial<BoardOb
       <label>サイズ <input type="number" min={16} max={128} value={obj.size} onChange={(e) => update({ size: +e.target.value })} /></label>
       <label>ラベル <input type="text" value={obj.label} onChange={(e) => update({ label: e.target.value })} /></label>
       <label>ラベル色 <input type="color" value={obj.labelColor} onChange={(e) => update({ labelColor: e.target.value })} /></label>
+      <label className="props-lock">
+        <input type="checkbox" checked={obj.showBg} onChange={(e) => update({ showBg: e.target.checked })} />
+        背景を表示
+      </label>
+      {obj.showBg && (
+        <label>背景色 <input type="color" value={obj.bgColor} onChange={(e) => update({ bgColor: e.target.value })} /></label>
+      )}
     </>
   );
 }
@@ -166,6 +175,21 @@ function TextProps({ obj, update }: { obj: TextObject; update: (p: Partial<Board
         <input type="checkbox" checked={obj.bold} onChange={(e) => update({ bold: e.target.checked })} />
         太字
       </label>
+    </>
+  );
+}
+
+function RoleMarkerProps({ obj, update }: { obj: RoleMarkerObject; update: (p: Partial<BoardObject>) => void }) {
+  return (
+    <label>サイズ <input type="number" min={16} max={128} value={obj.size} onChange={(e) => update({ size: +e.target.value })} /></label>
+  );
+}
+
+function EnemyProps({ obj, update }: { obj: EnemyObject; update: (p: Partial<BoardObject>) => void }) {
+  return (
+    <>
+      <label>サイズ <input type="number" min={16} max={128} value={obj.size} onChange={(e) => update({ size: +e.target.value })} /></label>
+      <label>色 <input type="color" value={obj.color} onChange={(e) => update({ color: e.target.value })} /></label>
     </>
   );
 }

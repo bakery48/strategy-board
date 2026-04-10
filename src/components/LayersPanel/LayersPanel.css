@@ -66,6 +66,20 @@
   opacity: 0.5;
 }
 
+.layer-drag-handle {
+  color: #444466;
+  cursor: grab;
+  padding: 0 3px;
+  font-size: 13px;
+  line-height: 1;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.layer-drag-handle:active {
+  cursor: grabbing;
+}
+
 .layer-type {
   color: #666688;
   font-size: 10px;

@@ -1,4 +1,4 @@
-import { Group, Circle, Text, Transformer } from 'react-konva';
+import { Group, Circle, Rect, Text, Transformer } from 'react-konva';
 import { useEffect, useRef } from 'react';
 import Konva from 'konva';
 import type { WaymarkObject } from '../../../types';
@@ -53,7 +53,16 @@ export function WaymarkShape({ obj, isSelected, onSelect, onChange }: Props) {
           node.scaleY(1);
         }}
       >
-        <Circle radius={r} fill={color} stroke="#ffffff" strokeWidth={2} />
+        {/^[1234]$/.test(obj.waymark) ? (
+          <Rect
+            x={-r} y={-r}
+            width={obj.size} height={obj.size}
+            fill={color} stroke="#ffffff" strokeWidth={2}
+            cornerRadius={4}
+          />
+        ) : (
+          <Circle radius={r} fill={color} stroke="#ffffff" strokeWidth={2} />
+        )}
         <Text
           text={obj.waymark}
           fontSize={r}

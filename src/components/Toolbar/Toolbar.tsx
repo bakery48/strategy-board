@@ -1,5 +1,5 @@
 import { useBoardStore } from '../../store/boardStore';
-import type { BoardObject, JobObject, WaymarkObject, AoeCircleObject, AoeConeObject, AoeRectObject, AoeDonutObject, MarkerObject, ArrowObject, TextObject } from '../../types';
+import type { BoardObject, JobObject, WaymarkObject, AoeCircleObject, AoeConeObject, AoeRectObject, AoeDonutObject, MarkerObject, ArrowObject, TextObject, RoleMarkerObject, EnemyObject, RoleLabel, ArenaType } from '../../types';
 import './Toolbar.css';
 
 const CANVAS_CENTER = 300;
@@ -12,7 +12,22 @@ const JOBS = [
   'blackmage', 'summoner', 'redmage', 'pictomancer',
 ];
 
+const JOB_ROLE_COLOR: Record<string, string> = {
+  paladin: '#4477cc', warrior: '#4477cc', darkknight: '#4477cc', gunbreaker: '#4477cc',
+  whitemage: '#44aa44', scholar: '#44aa44', astrologian: '#44aa44', sage: '#44aa44',
+};
+
 const WAYMARKS = ['A', 'B', 'C', 'D', '1', '2', '3', '4'] as const;
+
+const TANK_ROLES: RoleLabel[] = ['MT', 'ST', 'T'];
+const HEALER_ROLES: RoleLabel[] = ['H1', 'H2', 'H'];
+const DPS_ROLES: RoleLabel[] = ['D1', 'D2', 'D3', 'D4', 'D'];
+
+const ROLE_COLORS: Record<string, string> = {
+  MT: '#4477ff', ST: '#4477ff', T: '#4477ff',
+  H1: '#44bb44', H2: '#44bb44', H: '#44bb44',
+  D1: '#cc4444', D2: '#cc4444', D3: '#cc4444', D4: '#cc4444', D: '#cc4444',
+};
 
 function makeBase(_type: BoardObject['type']): Pick<BoardObject, 'id' | 'x' | 'y' | 'rotation' | 'opacity' | 'locked'> {
   return {
@@ -20,13 +35,13 @@ function makeBase(_type: BoardObject['type']): Pick<BoardObject, 'id' | 'x' | 'y
     x: CANVAS_CENTER,
     y: CANVAS_CENTER,
     rotation: 0,
-    opacity: 0.8,
+    opacity: 1,
     locked: false,
   };
 }
 
 export function Toolbar() {
-  const { addObject } = useBoardStore();
+  const { addObject, board, setArenaType } = useBoardStore();
 
   const addJob = (job: string) => {
     addObject({
@@ -36,6 +51,8 @@ export function Toolbar() {
       size: 48,
       label: '',
       labelColor: '#ffffff',
+      showBg: false,
+      bgColor: JOB_ROLE_COLOR[job] ?? '#cc4444',
     } as JobObject);
   };
 
@@ -60,6 +77,14 @@ export function Toolbar() {
     addObject({ ...makeBase('marker'), type: 'marker', kind, size: 36, color: '#ffffff' } as MarkerObject);
   };
 
+  const addRoleMarker = (role: RoleLabel) => {
+    addObject({ ...makeBase('role_marker'), type: 'role_marker', role, size: 40 } as RoleMarkerObject);
+  };
+
+  const addEnemy = () => {
+    addObject({ ...makeBase('enemy'), type: 'enemy', size: 48, color: '#cc3300' } as EnemyObject);
+  };
+
   const addArrow = () => {
     addObject({ ...makeBase('arrow'), type: 'arrow', endX: CANVAS_CENTER + 80, endY: CANVAS_CENTER, color: '#ffffff', strokeWidth: 3 } as ArrowObject);
   };
@@ -70,6 +95,21 @@ export function Toolbar() {
 
   return (
     <div className="toolbar">
+      <section>
+        <h3>アリーナ</h3>
+        <div className="toolbar-row">
+          {(['circle', 'square', 'none'] as ArenaType[]).map((t) => (
+            <button
+              key={t}
+              className={board.arenaType === t ? 'arena-btn active' : 'arena-btn'}
+              onClick={() => setArenaType(t)}
+            >
+              {t === 'circle' ? '円形' : t === 'square' ? '四角' : 'なし'}
+            </button>
+          ))}
+        </div>
+      </section>
+
       <section>
         <h3>ジョブ</h3>
         <div className="toolbar-grid">
@@ -85,7 +125,32 @@ export function Toolbar() {
         <h3>ウェイマーク</h3>
         <div className="toolbar-row">
           {WAYMARKS.map((w) => (
-            <button key={w} className="waymark-btn" onClick={() => addWaymark(w)}>{w}</button>
+            <button
+              key={w}
+              className={/^[1234]$/.test(w) ? 'waymark-btn square' : 'waymark-btn'}
+              onClick={() => addWaymark(w)}
+            >
+              {w}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h3>ロールマーカー</h3>
+        <div className="toolbar-row">
+          {TANK_ROLES.map((r) => (
+            <button key={r} className="role-btn tank" onClick={() => addRoleMarker(r)}>{r}</button>
+          ))}
+        </div>
+        <div className="toolbar-row" style={{ marginTop: 4 }}>
+          {HEALER_ROLES.map((r) => (
+            <button key={r} className="role-btn healer" onClick={() => addRoleMarker(r)}>{r}</button>
+          ))}
+        </div>
+        <div className="toolbar-row" style={{ marginTop: 4 }}>
+          {DPS_ROLES.map((r) => (
+            <button key={r} className="role-btn dps" style={{ background: ROLE_COLORS[r] }} onClick={() => addRoleMarker(r)}>{r}</button>
           ))}
         </div>
       </section>
@@ -115,6 +180,7 @@ export function Toolbar() {
         <div className="toolbar-row">
           <button onClick={addArrow}>矢印</button>
           <button onClick={addText}>テキスト</button>
+          <button className="enemy-btn" onClick={addEnemy}>敵</button>
         </div>
       </section>
     </div>

@@ -7,7 +7,9 @@ export type ObjectType =
   | 'aoe_donut'
   | 'marker'
   | 'arrow'
-  | 'text';
+  | 'text'
+  | 'role_marker'
+  | 'enemy';
 
 export interface BaseObject {
   id: string;
@@ -25,6 +27,8 @@ export interface JobObject extends BaseObject {
   size: number;
   label: string;
   labelColor: string;
+  showBg: boolean;
+  bgColor: string;
 }
 
 export interface WaymarkObject extends BaseObject {
@@ -89,6 +93,20 @@ export interface TextObject extends BaseObject {
   bold: boolean;
 }
 
+export type RoleLabel = 'MT' | 'ST' | 'T' | 'H1' | 'H2' | 'H' | 'D1' | 'D2' | 'D3' | 'D4' | 'D';
+
+export interface RoleMarkerObject extends BaseObject {
+  type: 'role_marker';
+  role: RoleLabel;
+  size: number;
+}
+
+export interface EnemyObject extends BaseObject {
+  type: 'enemy';
+  size: number;
+  color: string;
+}
+
 export type BoardObject =
   | JobObject
   | WaymarkObject
@@ -98,7 +116,11 @@ export type BoardObject =
   | AoeDonutObject
   | MarkerObject
   | ArrowObject
-  | TextObject;
+  | TextObject
+  | RoleMarkerObject
+  | EnemyObject;
+
+export type ArenaType = 'circle' | 'square' | 'none';
 
 export interface Phase {
   id: string;
@@ -109,9 +131,9 @@ export interface Phase {
 export interface Board {
   id: string;
   name: string;
-  /** Phase 2以降: フェーズ配列 */
   phases: Phase[];
   activePhaseIndex: number;
+  arenaType: ArenaType;
   createdAt: number;
   updatedAt: number;
 }
