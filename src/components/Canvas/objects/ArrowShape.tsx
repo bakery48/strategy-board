@@ -21,7 +21,6 @@ export function ArrowShape({ obj, isSelected, onSelect, onChange }: Props) {
     }
   }, [isSelected]);
 
-  // Store arrow as absolute coords; Group anchored at start point with relative end
   const dx = obj.endX - obj.x;
   const dy = obj.endY - obj.y;
 
@@ -44,16 +43,16 @@ export function ArrowShape({ obj, isSelected, onSelect, onChange }: Props) {
           const node = groupRef.current!;
           const sx = node.scaleX();
           const sy = node.scaleY();
+          const rotRad = (node.rotation() * Math.PI) / 180;
           const nx = node.x();
           const ny = node.y();
-          onChange({
-            x: nx,
-            y: ny,
-            endX: nx + dx * sx,
-            endY: ny + dy * sy,
-          });
+          // Bake scale + rotation into the endpoint
+          const newDx = dx * sx * Math.cos(rotRad) - dy * sy * Math.sin(rotRad);
+          const newDy = dx * sx * Math.sin(rotRad) + dy * sy * Math.cos(rotRad);
+          onChange({ x: nx, y: ny, endX: nx + newDx, endY: ny + newDy });
           node.scaleX(1);
           node.scaleY(1);
+          node.rotation(0);
         }}
       >
         <Arrow
@@ -66,7 +65,7 @@ export function ArrowShape({ obj, isSelected, onSelect, onChange }: Props) {
         />
       </Group>
       {isSelected && (
-        <Transformer ref={trRef} rotateEnabled={false} keepRatio={false} />
+        <Transformer ref={trRef} rotateEnabled keepRatio={false} />
       )}
     </>
   );

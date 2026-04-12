@@ -7,9 +7,11 @@ export type ObjectType =
   | 'aoe_donut'
   | 'marker'
   | 'arrow'
+  | 'line'
   | 'text'
   | 'role_marker'
-  | 'enemy';
+  | 'enemy'
+  | 'image';
 
 export interface BaseObject {
   id: string;
@@ -27,8 +29,6 @@ export interface JobObject extends BaseObject {
   size: number;
   label: string;
   labelColor: string;
-  showBg: boolean;
-  bgColor: string;
 }
 
 export interface WaymarkObject extends BaseObject {
@@ -85,6 +85,14 @@ export interface ArrowObject extends BaseObject {
   strokeWidth: number;
 }
 
+export interface LineObject extends BaseObject {
+  type: 'line';
+  endX: number;
+  endY: number;
+  color: string;
+  strokeWidth: number;
+}
+
 export interface TextObject extends BaseObject {
   type: 'text';
   text: string;
@@ -107,6 +115,13 @@ export interface EnemyObject extends BaseObject {
   color: string;
 }
 
+export interface ImageObject extends BaseObject {
+  type: 'image';
+  dataUrl: string;
+  width: number;
+  height: number;
+}
+
 export type BoardObject =
   | JobObject
   | WaymarkObject
@@ -116,9 +131,11 @@ export type BoardObject =
   | AoeDonutObject
   | MarkerObject
   | ArrowObject
+  | LineObject
   | TextObject
   | RoleMarkerObject
-  | EnemyObject;
+  | EnemyObject
+  | ImageObject;
 
 export type ArenaType = 'circle' | 'square' | 'none';
 
@@ -134,6 +151,8 @@ export interface Board {
   phases: Phase[];
   activePhaseIndex: number;
   arenaType: ArenaType;
+  canvasBgColor: string;
+  arenaColor: string;
   createdAt: number;
   updatedAt: number;
 }

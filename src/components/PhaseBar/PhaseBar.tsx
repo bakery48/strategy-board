@@ -96,7 +96,12 @@ export function PhaseBar() {
       {contextMenu && (
         <div
           className="phase-context-menu"
-          style={{ left: contextMenu.x, top: contextMenu.y }}
+          style={{
+            left: Math.min(contextMenu.x, window.innerWidth - 160),
+            top: contextMenu.y > window.innerHeight - 220
+              ? contextMenu.y - 220
+              : contextMenu.y,
+          }}
           onClick={(e) => e.stopPropagation()}
         >
           <button onClick={() => startRename(contextMenu.index)}>リネーム</button>

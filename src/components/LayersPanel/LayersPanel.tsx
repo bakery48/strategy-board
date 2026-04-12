@@ -15,9 +15,11 @@ const TYPE_LABEL: Record<BoardObject['type'], string> = {
   aoe_donut: 'AoE ドーナツ',
   marker: 'マーカー',
   arrow: '矢印',
+  line: '直線',
   text: 'テキスト',
   role_marker: 'ロール',
   enemy: '敵',
+  image: '画像',
 };
 
 function objectLabel(obj: BoardObject): string {
@@ -25,6 +27,7 @@ function objectLabel(obj: BoardObject): string {
   if (obj.type === 'waymark') return `WM ${obj.waymark}`;
   if (obj.type === 'text') return obj.text.slice(0, 12) || 'テキスト';
   if (obj.type === 'role_marker') return obj.role;
+  if (obj.type === 'image') return '画像';
   return TYPE_LABEL[obj.type];
 }
 

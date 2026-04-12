@@ -1,9 +1,9 @@
 import { useBoardStore } from '../../store/boardStore';
-import type { BoardObject, JobObject, WaymarkObject, AoeCircleObject, AoeConeObject, AoeRectObject, AoeDonutObject, MarkerObject, ArrowObject, TextObject, RoleMarkerObject, EnemyObject } from '../../types';
+import type { BoardObject, JobObject, WaymarkObject, AoeCircleObject, AoeConeObject, AoeRectObject, AoeDonutObject, MarkerObject, ArrowObject, LineObject, TextObject, RoleMarkerObject, EnemyObject, ImageObject } from '../../types';
 import './PropertiesPanel.css';
 
 export function PropertiesPanel() {
-  const { board, selectedIds, updateObject, deleteObjects, moveObjectLayer } = useBoardStore();
+  const { board, selectedIds, updateObject, deleteObjects, duplicateObjects, moveObjectLayer } = useBoardStore();
 
   if (selectedIds.length === 0) {
     return (
@@ -17,7 +17,10 @@ export function PropertiesPanel() {
     return (
       <div className="props-panel">
         <p className="props-hint">{selectedIds.length} 個選択中</p>
-        <button className="btn-danger" onClick={() => deleteObjects(selectedIds)}>削除</button>
+        <div className="props-header">
+          <button onClick={() => duplicateObjects(selectedIds)}>複製</button>
+          <button className="btn-danger" onClick={() => deleteObjects(selectedIds)}>削除</button>
+        </div>
       </div>
     );
   }
@@ -32,6 +35,7 @@ export function PropertiesPanel() {
     <div className="props-panel">
       <div className="props-header">
         <span className="props-type">{obj.type}</span>
+        <button onClick={() => duplicateObjects([obj.id])}>複製</button>
         <button className="btn-danger" onClick={() => deleteObjects([obj.id])}>削除</button>
       </div>
 
@@ -58,10 +62,12 @@ export function PropertiesPanel() {
       {obj.type === 'aoe_rect' && <AoeRectProps obj={obj} update={update} />}
       {obj.type === 'aoe_donut' && <AoeDonutProps obj={obj} update={update} />}
       {obj.type === 'marker' && <MarkerProps obj={obj} update={update} />}
-      {obj.type === 'arrow' && <ArrowProps obj={obj} update={update} />}
+      {obj.type === 'arrow' && <ArrowLineProps obj={obj} update={update} />}
+      {obj.type === 'line' && <ArrowLineProps obj={obj} update={update} />}
       {obj.type === 'text' && <TextProps obj={obj} update={update} />}
       {obj.type === 'role_marker' && <RoleMarkerProps obj={obj} update={update} />}
       {obj.type === 'enemy' && <EnemyProps obj={obj} update={update} />}
+      {obj.type === 'image' && <ImageProps obj={obj} update={update} />}
 
       <div className="props-layer-btns">
         <span>レイヤー</span>
@@ -85,13 +91,6 @@ function JobProps({ obj, update }: { obj: JobObject; update: (p: Partial<BoardOb
       <label>サイズ <input type="number" min={16} max={128} value={obj.size} onChange={(e) => update({ size: +e.target.value })} /></label>
       <label>ラベル <input type="text" value={obj.label} onChange={(e) => update({ label: e.target.value })} /></label>
       <label>ラベル色 <input type="color" value={obj.labelColor} onChange={(e) => update({ labelColor: e.target.value })} /></label>
-      <label className="props-lock">
-        <input type="checkbox" checked={obj.showBg} onChange={(e) => update({ showBg: e.target.checked })} />
-        背景を表示
-      </label>
-      {obj.showBg && (
-        <label>背景色 <input type="color" value={obj.bgColor} onChange={(e) => update({ bgColor: e.target.value })} /></label>
-      )}
     </>
   );
 }
@@ -152,7 +151,7 @@ function MarkerProps({ obj, update }: { obj: MarkerObject; update: (p: Partial<B
   );
 }
 
-function ArrowProps({ obj, update }: { obj: ArrowObject; update: (p: Partial<BoardObject>) => void }) {
+function ArrowLineProps({ obj, update }: { obj: ArrowObject | LineObject; update: (p: Partial<BoardObject>) => void }) {
   return (
     <>
       <label>終点X <input type="number" value={Math.round(obj.endX)} onChange={(e) => update({ endX: +e.target.value })} /></label>
@@ -188,8 +187,17 @@ function RoleMarkerProps({ obj, update }: { obj: RoleMarkerObject; update: (p: P
 function EnemyProps({ obj, update }: { obj: EnemyObject; update: (p: Partial<BoardObject>) => void }) {
   return (
     <>
-      <label>サイズ <input type="number" min={16} max={128} value={obj.size} onChange={(e) => update({ size: +e.target.value })} /></label>
+      <label>サイズ <input type="number" min={24} max={200} value={obj.size} onChange={(e) => update({ size: +e.target.value })} /></label>
       <label>色 <input type="color" value={obj.color} onChange={(e) => update({ color: e.target.value })} /></label>
+    </>
+  );
+}
+
+function ImageProps({ obj, update }: { obj: ImageObject; update: (p: Partial<BoardObject>) => void }) {
+  return (
+    <>
+      <label>幅 <input type="number" min={10} value={Math.round(obj.width)} onChange={(e) => update({ width: +e.target.value })} /></label>
+      <label>高さ <input type="number" min={10} value={Math.round(obj.height)} onChange={(e) => update({ height: +e.target.value })} /></label>
     </>
   );
 }

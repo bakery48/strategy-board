@@ -30,9 +30,12 @@ interface BoardStore {
   addObject: (obj: BoardObject) => void;
   updateObject: (id: string, patch: Partial<BoardObject>) => void;
   deleteObjects: (ids: string[]) => void;
+  duplicateObjects: (ids: string[]) => void;
   moveObjectLayer: (id: string, direction: 'up' | 'down' | 'top' | 'bottom') => void;
   reorderObjects: (fromIndex: number, toIndex: number) => void;
   setArenaType: (type: ArenaType) => void;
+  setCanvasBgColor: (color: string) => void;
+  setArenaColor: (color: string) => void;
 
   // 選択
   setSelectedIds: (ids: string[]) => void;
@@ -69,6 +72,8 @@ function createEmptyBoard(): Board {
     phases: [makePhase('フェーズ 1')],
     activePhaseIndex: 0,
     arenaType: 'circle',
+    canvasBgColor: '#1a1a2e',
+    arenaColor: '#2a2a3e',
     createdAt: Date.now(),
     updatedAt: Date.now(),
   };
@@ -85,12 +90,16 @@ function migrateBoard(raw: unknown): Board {
       phases: [{ id: crypto.randomUUID(), name: 'フェーズ 1', objects }],
       activePhaseIndex: 0,
       arenaType: (b.arenaType as ArenaType) ?? 'circle',
+      canvasBgColor: (b.canvasBgColor as string) ?? '#1a1a2e',
+      arenaColor: (b.arenaColor as string) ?? '#2a2a3e',
       createdAt: b.createdAt as number,
       updatedAt: b.updatedAt as number,
     };
   }
   const board = b as unknown as Board;
   if (!board.arenaType) board.arenaType = 'circle';
+  if (!board.canvasBgColor) board.canvasBgColor = '#1a1a2e';
+  if (!board.arenaColor) board.arenaColor = '#2a2a3e';
   return board;
 }
 
@@ -157,6 +166,19 @@ export const useBoardStore = create<BoardStore>((set, get) => ({
     set({ board: { ...board, phases, updatedAt: Date.now() }, past: [...past, snapshot(board)], future: [] });
   },
 
+  duplicateObjects: (ids) => {
+    const { board, past } = get();
+    const phase = board.phases[board.activePhaseIndex];
+    if (!phase) return;
+    const copies = phase.objects
+      .filter((o) => ids.includes(o.id))
+      .map((o) => ({ ...JSON.parse(JSON.stringify(o)), id: crypto.randomUUID(), x: o.x + 16, y: o.y + 16 }));
+    const phases = board.phases.map((p, i) =>
+      i === board.activePhaseIndex ? { ...p, objects: [...p.objects, ...copies] } : p
+    );
+    set({ board: { ...board, phases, updatedAt: Date.now() }, past: [...past, snapshot(board)], future: [], selectedIds: copies.map((c) => c.id) });
+  },
+
   reorderObjects: (fromIndex, toIndex) => {
     const { board, past } = get();
     const phase = board.phases[board.activePhaseIndex];
@@ -171,6 +193,16 @@ export const useBoardStore = create<BoardStore>((set, get) => ({
   setArenaType: (type) => {
     const { board } = get();
     set({ board: { ...board, arenaType: type, updatedAt: Date.now() } });
+  },
+
+  setCanvasBgColor: (color) => {
+    const { board } = get();
+    set({ board: { ...board, canvasBgColor: color, updatedAt: Date.now() } });
+  },
+
+  setArenaColor: (color) => {
+    const { board } = get();
+    set({ board: { ...board, arenaColor: color, updatedAt: Date.now() } });
   },
 
   setSelectedIds: (ids) => set({ selectedIds: ids }),

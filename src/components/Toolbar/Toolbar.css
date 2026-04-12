@@ -133,6 +133,32 @@
   color: #ff8888 !important;
 }
 
+.color-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.color-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: #8888aa;
+  cursor: pointer;
+}
+
+.color-label input[type="color"] {
+  width: 28px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid #333355;
+  border-radius: 3px;
+  cursor: pointer;
+  background: transparent;
+}
+
 .toolbar button:not(.icon-btn):not(.waymark-btn) {
   background: #1e1e3a;
   border: 1px solid #333355;

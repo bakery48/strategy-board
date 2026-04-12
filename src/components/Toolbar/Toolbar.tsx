@@ -1,5 +1,6 @@
+import { useRef } from 'react';
 import { useBoardStore } from '../../store/boardStore';
-import type { BoardObject, JobObject, WaymarkObject, AoeCircleObject, AoeConeObject, AoeRectObject, AoeDonutObject, MarkerObject, ArrowObject, TextObject, RoleMarkerObject, EnemyObject, RoleLabel, ArenaType } from '../../types';
+import type { BoardObject, JobObject, WaymarkObject, AoeCircleObject, AoeConeObject, AoeRectObject, AoeDonutObject, MarkerObject, ArrowObject, LineObject, TextObject, RoleMarkerObject, EnemyObject, ImageObject, RoleLabel, ArenaType } from '../../types';
 import './Toolbar.css';
 
 const CANVAS_CENTER = 300;
@@ -11,11 +12,6 @@ const JOBS = [
   'bard', 'machinist', 'dancer',
   'blackmage', 'summoner', 'redmage', 'pictomancer',
 ];
-
-const JOB_ROLE_COLOR: Record<string, string> = {
-  paladin: '#4477cc', warrior: '#4477cc', darkknight: '#4477cc', gunbreaker: '#4477cc',
-  whitemage: '#44aa44', scholar: '#44aa44', astrologian: '#44aa44', sage: '#44aa44',
-};
 
 const WAYMARKS = ['A', 'B', 'C', 'D', '1', '2', '3', '4'] as const;
 
@@ -41,7 +37,8 @@ function makeBase(_type: BoardObject['type']): Pick<BoardObject, 'id' | 'x' | 'y
 }
 
 export function Toolbar() {
-  const { addObject, board, setArenaType } = useBoardStore();
+  const { addObject, board, setArenaType, setCanvasBgColor, setArenaColor } = useBoardStore();
+  const imageInputRef = useRef<HTMLInputElement>(null);
 
   const addJob = (job: string) => {
     addObject({
@@ -51,8 +48,6 @@ export function Toolbar() {
       size: 48,
       label: '',
       labelColor: '#ffffff',
-      showBg: false,
-      bgColor: JOB_ROLE_COLOR[job] ?? '#cc4444',
     } as JobObject);
   };
 
@@ -82,15 +77,43 @@ export function Toolbar() {
   };
 
   const addEnemy = () => {
-    addObject({ ...makeBase('enemy'), type: 'enemy', size: 48, color: '#cc3300' } as EnemyObject);
+    addObject({ ...makeBase('enemy'), type: 'enemy', size: 56, color: '#cc3300' } as EnemyObject);
   };
 
   const addArrow = () => {
     addObject({ ...makeBase('arrow'), type: 'arrow', endX: CANVAS_CENTER + 80, endY: CANVAS_CENTER, color: '#ffffff', strokeWidth: 3 } as ArrowObject);
   };
 
+  const addLine = () => {
+    addObject({ ...makeBase('line'), type: 'line', endX: CANVAS_CENTER + 80, endY: CANVAS_CENTER, color: '#ffffff', strokeWidth: 3 } as LineObject);
+  };
+
   const addText = () => {
     addObject({ ...makeBase('text'), type: 'text', text: 'テキスト', fontSize: 18, color: '#ffffff', bold: false } as TextObject);
+  };
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const dataUrl = ev.target?.result as string;
+      const img = new window.Image();
+      img.onload = () => {
+        const maxSize = 200;
+        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+        addObject({
+          ...makeBase('image'),
+          type: 'image',
+          dataUrl,
+          width: img.width * scale,
+          height: img.height * scale,
+        } as ImageObject);
+      };
+      img.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
   };
 
   return (
@@ -107,6 +130,18 @@ export function Toolbar() {
               {t === 'circle' ? '円形' : t === 'square' ? '四角' : 'なし'}
             </button>
           ))}
+        </div>
+        <div className="color-row">
+          <label className="color-label">
+            <span>キャンバス</span>
+            <input type="color" value={board.canvasBgColor ?? '#1a1a2e'} onChange={(e) => setCanvasBgColor(e.target.value)} />
+          </label>
+          {board.arenaType !== 'none' && (
+            <label className="color-label">
+              <span>アリーナ</span>
+              <input type="color" value={board.arenaColor ?? '#2a2a3e'} onChange={(e) => setArenaColor(e.target.value)} />
+            </label>
+          )}
         </div>
       </section>
 
@@ -179,8 +214,19 @@ export function Toolbar() {
         <h3>その他</h3>
         <div className="toolbar-row">
           <button onClick={addArrow}>矢印</button>
+          <button onClick={addLine}>直線</button>
           <button onClick={addText}>テキスト</button>
           <button className="enemy-btn" onClick={addEnemy}>敵</button>
+        </div>
+        <div className="toolbar-row" style={{ marginTop: 4 }}>
+          <button onClick={() => imageInputRef.current?.click()}>📷 画像</button>
+          <input
+            ref={imageInputRef}
+            type="file"
+            accept="image/*"
+            style={{ display: 'none' }}
+            onChange={handleImageUpload}
+          />
         </div>
       </section>
     </div>

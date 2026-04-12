@@ -23,8 +23,12 @@
 .props-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 4px;
   margin-bottom: 4px;
+}
+
+.props-header .props-type {
+  flex: 1;
 }
 
 .props-type {

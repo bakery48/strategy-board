@@ -1,4 +1,4 @@
-import { Group, Circle, Text, Transformer } from 'react-konva';
+import { Group, Line, Text, Transformer } from 'react-konva';
 import { useEffect, useRef } from 'react';
 import Konva from 'konva';
 import type { RoleMarkerObject, RoleLabel } from '../../../types';
@@ -29,7 +29,19 @@ export function RoleMarkerShape({ obj, isSelected, onSelect, onChange }: Props) 
 
   const r = obj.size / 2;
   const color = ROLE_COLORS[obj.role] ?? '#888888';
-  const fontSize = Math.max(8, r * 0.7);
+  const w = r * 0.72;  // half-width at shoulder
+
+  // Home plate shape (like baseball home plate, pointed at top):
+  // top point → upper-right shoulder → lower-right → lower-left → upper-left shoulder
+  const platePoints = [
+    0, -r,        // top point
+    w, -r * 0.1,  // upper right
+    w, r,         // lower right
+    -w, r,        // lower left
+    -w, -r * 0.1, // upper left
+  ];
+
+  const fontSize = Math.max(8, r * 0.65);
 
   return (
     <>
@@ -55,7 +67,7 @@ export function RoleMarkerShape({ obj, isSelected, onSelect, onChange }: Props) 
           node.scaleY(1);
         }}
       >
-        <Circle radius={r} fill={color} stroke="#ffffff" strokeWidth={2} />
+        <Line points={platePoints} closed fill={color} stroke="#ffffff" strokeWidth={2} />
         <Text
           text={obj.role}
           fontSize={fontSize}
@@ -63,10 +75,10 @@ export function RoleMarkerShape({ obj, isSelected, onSelect, onChange }: Props) 
           fontStyle="bold"
           align="center"
           verticalAlign="middle"
-          width={obj.size}
-          height={obj.size}
-          offsetX={r}
-          offsetY={r}
+          width={w * 2}
+          height={r * 1.1}
+          offsetX={w}
+          offsetY={r * 0.55}
         />
       </Group>
       {isSelected && (

@@ -1,4 +1,4 @@
-import { Image as KonvaImage, Circle, Text, Group, Transformer } from 'react-konva';
+import { Image as KonvaImage, Text, Group, Transformer } from 'react-konva';
 import { useEffect, useRef, useState } from 'react';
 import Konva from 'konva';
 import type { JobObject } from '../../../types';
@@ -54,9 +54,6 @@ export function JobIconShape({ obj, isSelected, onSelect, onChange }: Props) {
           node.scaleY(1);
         }}
       >
-        {obj.showBg && (
-          <Circle radius={half} fill={obj.bgColor} />
-        )}
         {image && (
           <KonvaImage
             image={image}
